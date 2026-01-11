@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>健身房管理系统</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="container py-5">
+
+<h1 class="mb-4">🏋️ 健身房控制台</h1>
+
+<div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+<div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+<div class="card mb-5">
+    <div class="card-header bg-primary text-white">会员列表 (含充值/查看预约)</div>
+    <div class="card-body">
+        <table class="table table-hover">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>姓名</th>
+                <th>当前余额</th>
+                <th>操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="m : ${members}">
+                <td th:text="${m.id}">1</td>
+                <td th:text="${m.name}">张三</td>
+                <td class="fw-bold text-success" th:text="'¥ ' + ${m.balance}">¥ 500</td>
+                <td>
+                    <div class="d-flex gap-2">
+                        <form action="/web/recharge" method="post" class="d-flex gap-2">
+                            <input type="hidden" name="memberId" th:value="${m.id}">
+                            <input type="number" name="amount" placeholder="金额" class="form-control form-control-sm" style="width: 80px" required>
+                            <button type="submit" class="btn btn-sm btn-outline-success">充值</button>
+                        </form>
+                        <a th:href="@{/member/{id}/bookings(id=${m.id})}" class="btn btn-sm btn-info">我的预约</a>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-warning">课程预约中心</div>
+    <div class="card-body">
+        <table class="table align-middle">
+            <thead>
+            <tr>
+                <th>课程名</th>
+                <th>价格</th>
+                <th>最大人数</th>
+                <th>时间</th>
+                <th>预约操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="c : ${courses}">
+                <td th:text="${c.courseName}">瑜伽</td>
+                <td th:text="'¥ ' + ${c.price}">100</td>
+                <td th:text="${c.capacity}">10</td>
+                <td th:text="${#temporals.format(c.startTime, 'MM-dd HH:mm')}">12-01 10:00</td>
+                <td>
+                    <form action="/web/book" method="post" class="d-flex gap-2 align-items-center">
+                        <input type="hidden" name="courseId" th:value="${c.id}">
+                        <label class="small">选择会员:</label>
+                        <select name="memberId" class="form-select form-select-sm" style="width: 100px;">
+                            <option th:each="m : ${members}" th:value="${m.id}" th:text="${m.name}"></option>
+                        </select>
+                        <button type="submit" class="btn btn-sm btn-primary">立即预约</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+</body>
+</html>
